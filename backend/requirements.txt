@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+# test-only
+pytest
+httpx
+pycryptodome

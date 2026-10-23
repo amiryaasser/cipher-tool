@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cipher Tool // BLACK HAT</title>
+<style>
+:root{--bg:#050505;--panel:#0b0b0b;--red:#ff1a2e;--red2:#b3001b;--dim:#7a1b25;--tx:#ffd9dc;--mut:#a35a62;
+--glow:0 0 6px rgba(255,26,46,.8),0 0 18px rgba(255,26,46,.45)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(ellipse at top,#1a0306 0%,var(--bg) 60%);color:var(--tx);
+font-family:"Courier New",ui-monospace,Consolas,monospace;padding:16px;position:relative;overflow-x:hidden}
+#rain{position:fixed;inset:0;z-index:0;opacity:.28;pointer-events:none}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:3;
+background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+.wrap{position:relative;z-index:2;max-width:580px;margin:0 auto}
+header{display:flex;align-items:center;gap:16px;margin:8px 0 18px}
+.logo{width:110px;height:110px;flex:none;filter:drop-shadow(0 0 8px rgba(255,26,46,.7));animation:flick 6s infinite}
+h1{margin:0;font-size:24px;letter-spacing:3px;color:var(--red);text-shadow:var(--glow);position:relative;animation:glitch 4s infinite}
+.sub{font-size:12px;color:var(--mut);margin-top:6px}
+.sub b{color:var(--red);animation:blink 1.2s steps(2) infinite}
+.card{background:rgba(11,11,11,.88);border:1px solid var(--red2);border-radius:6px;padding:20px;
+box-shadow:0 0 0 1px #200 inset,var(--glow)}
+label{display:block;font-size:12px;color:var(--red);margin:14px 0 5px;letter-spacing:2px;text-transform:uppercase}
+label::before{content:"> "}
+select,input,textarea{width:100%;padding:10px 12px;background:#000;color:var(--tx);border:1px solid var(--dim);
+border-radius:4px;font:inherit;outline:none;transition:.15s}
+select:focus,input:focus,textarea:focus{border-color:var(--red);box-shadow:var(--glow)}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--red) 50%),linear-gradient(135deg,var(--red) 50%,transparent 50%);
+background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+textarea{min-height:90px;resize:vertical}
+::placeholder{color:#6b3a40}
+.hint{font-size:12px;color:var(--mut);margin-top:6px;text-align:start}
+.row{display:flex;gap:10px;margin-top:18px}
+button{flex:1;padding:12px;font:inherit;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;
+border-radius:4px;border:1px solid var(--red);background:var(--red);color:#000;box-shadow:var(--glow);transition:.15s}
+button:hover{filter:brightness(1.2);transform:translateY(-1px)}
+button.sec{background:transparent;color:var(--red)}
+button.sec:hover{background:rgba(255,26,46,.12)}
+#err{color:#ff6b78;margin-top:14px;min-height:20px;font-size:13px;text-shadow:0 0 6px rgba(255,26,46,.5)}
+#out{direction:ltr;text-align:left;min-height:64px;word-break:break-all;background:#000;border:1px dashed var(--red2);
+border-radius:4px;padding:12px;color:var(--red);text-shadow:0 0 6px rgba(255,26,46,.6)}
+#out::after{content:"█";animation:blink 1s steps(2) infinite;margin-left:2px}
+footer{text-align:center;color:#5a2a30;font-size:11px;margin-top:16px}
+@keyframes blink{50%{opacity:0}}
+@keyframes flick{0%,92%,100%{opacity:1}93%{opacity:.6}95%{opacity:1}97%{opacity:.7}}
+@keyframes glitch{0%,92%,100%{transform:none;text-shadow:var(--glow)}
+93%{transform:translate(2px,0);text-shadow:-2px 0 #0ff,2px 0 var(--red)}
+95%{transform:translate(-2px,0);text-shadow:2px 0 #0ff,-2px 0 var(--red)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}#rain{display:none}}
+@media(max-width:420px){h1{font-size:19px}.logo{width:88px;height:88px}}
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+<div class="wrap">
+  <header>
+    <!-- Faceless hooded hacker logo -->
+    <svg class="logo" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hooded hacker">
+      <defs>
+        <radialGradient id="void" cx="50%" cy="55%" r="55%">
+          <stop offset="0" stop-color="#000"/><stop offset=".75" stop-color="#000"/><stop offset="1" stop-color="#3a0008"/>
+        </radialGradient>
+      </defs>
+      <path d="M8 118 C10 86 34 76 60 76 C86 76 110 86 112 118 Z" fill="#0b0b0b" stroke="#ff1a2e" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M60 6 C33 6 20 29 20 52 C20 67 27 77 36 83 L84 83 C93 77 100 67 100 52 C100 29 87 6 60 6 Z" fill="#0b0b0b" stroke="#ff1a2e" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M60 22 C43 22 34 37 34 54 C34 69 45 80 60 80 C75 80 86 69 86 54 C86 37 77 22 60 22 Z" fill="url(#void)" stroke="#7a0012" stroke-width="1.5"/>
+      <path d="M26 60 C28 72 34 80 42 86 M94 60 C92 72 86 80 78 86" fill="none" stroke="#5a0010" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M52 84 L49 106 M68 84 L71 106" stroke="#ff1a2e" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="49" cy="108" r="2.2" fill="#ff1a2e"/><circle cx="71" cy="108" r="2.2" fill="#ff1a2e"/>
+      <path d="M60 6 C60 30 60 50 60 76" stroke="#1a0004" stroke-width="1" fill="none"/>
+    </svg>
+    <div>
+      <h1>CIPHER_TOOL</h1>
+      <div class="sub"><b>●</b> SYSTEM ONLINE &nbsp;|&nbsp; ENCRYPT / DECRYPT TERMINAL</div>
+    </div>
+  </header>
+
+  <div class="card">
+    <label for="algo">Algorithm</label>
+    <select id="algo">
+      <option value="caesar">Caesar</option>
+      <option value="playfair">Playfair</option>
+      <option value="hill">Hill</option>
+      <option value="des">DES (64-bit)</option>
+    </select>
+
+    <label for="text">Payload</label>
+    <textarea id="text" dir="auto" placeholder="Enter text..."></textarea>
+
+    <label for="key">Key</label>
+    <input id="key" dir="ltr" autocomplete="off" spellcheck="false">
+    <div class="hint" id="hint" dir="auto"></div>
+
+    <div class="row">
+      <button onclick="go('encrypt')">Encrypt</button>
+      <button class="sec" onclick="go('decrypt')">Decrypt</button>
+    </div>
+    <div id="err"></div>
+
+    <label>Output</label>
+    <div id="out"></div>
+    <div class="row"><button class="sec" onclick="copyOut()" id="cp">Copy</button></div>
+  </div>
+  <footer>// trust no one. encrypt everything. //</footer>
+</div>
+
+<script>
+// If the backend is on another domain, put its URL here. Leave empty when served by the same server.
+const API_URL = "";
+const hints = {
+  caesar:["3","رقم الإزاحة، مثال: 3 أو -3"],
+  playfair:["MONARCHY","كلمة (حروف إنجليزي)"],
+  hill:["3 3 2 5","4 أرقام (2x2) أو 9 أرقام (3x3) أو كلمة 4/9 حروف مثل GYBNQKURP"],
+  des:["12345678","8 حروف بالظبط. الـ Decrypt بياخد النص المشفر Hex"]
+};
+const $ = id => document.getElementById(id);
+function upd(){const h=hints[$("algo").value];$("key").placeholder=h[0];$("hint").textContent=h[1];}
+$("algo").onchange=upd;upd();
+
+async function go(op){
+  $("err").textContent="";$("out").textContent="";
+  try{
+    const r=await fetch(API_URL+"/api/"+op,{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({algorithm:$("algo").value,text:$("text").value,key:$("key").value})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.detail||"Error");
+    $("out").textContent=d.result;
+  }catch(e){$("err").textContent="[!] "+e.message;}
+}
+function copyOut(){
+  const t=$("out").textContent;if(!t)return;
+  navigator.clipboard.writeText(t);$("cp").textContent="Copied ✓";
+  setTimeout(()=>$("cp").textContent="Copy",1200);
+}
+
+// Red "digital rain" background
+(function(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const c=$("rain"),x=c.getContext("2d"),chars="01ABCDEF#$%&<>/\\";let cols,drops;
+  function size(){c.width=innerWidth;c.height=innerHeight;cols=Math.floor(c.width/16);drops=Array(cols).fill(0).map(()=>Math.random()*-50);}
+  size();addEventListener("resize",size);
+  setInterval(()=>{
+    x.fillStyle="rgba(5,5,5,.12)";x.fillRect(0,0,c.width,c.height);
+    x.fillStyle="#ff1a2e";x.font="14px monospace";
+    drops.forEach((y,i)=>{
+      x.fillText(chars[Math.floor(Math.random()*chars.length)],i*16,y*16);
+      drops[i]=(y*16>c.height&&Math.random()>.975)?0:y+1;
+    });
+  },60);
+})();
+</script>
+</body>
+</html>
