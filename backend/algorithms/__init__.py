@@ -7,7 +7,7 @@ with a small adapter instead of being modified.
 from types import SimpleNamespace
 
 from . import caesar as _caesar
-from . import playfair, hill, des
+from . import playfair, hill, des, aes, rsa, sha256
 
 
 def _int_key(key):
@@ -22,4 +22,7 @@ caesar = SimpleNamespace(
     decrypt=lambda text, key: _caesar.decrypt(text, _int_key(key)),
 )
 
-ALGORITHMS = {"caesar": caesar, "playfair": playfair, "hill": hill, "des": des}
+ALGORITHMS = {
+    "caesar": caesar, "playfair": playfair, "hill": hill, "des": des,
+    "aes": aes, "rsa": rsa, "sha256": sha256,
+}

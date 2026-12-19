@@ -84,18 +84,46 @@ footer{text-align:center;color:#5a2a30;font-size:11px;margin-top:16px}
       <option value="playfair">Playfair</option>
       <option value="hill">Hill</option>
       <option value="des">DES (64-bit)</option>
+      <option value="aes">AES (CBC)</option>
+      <option value="rsa">RSA</option>
+      <option value="sha256">SHA-256 (Hash)</option>
     </select>
 
     <label for="text">Payload</label>
     <textarea id="text" dir="auto" placeholder="Enter text..."></textarea>
 
-    <label for="key">Key</label>
-    <input id="key" dir="ltr" autocomplete="off" spellcheck="false">
-    <div class="hint" id="hint" dir="auto"></div>
+    <div id="keyBox">
+      <label for="key" id="keyLabel">Key</label>
+      <textarea id="key" dir="ltr" rows="2" style="min-height:44px" autocomplete="off" spellcheck="false"></textarea>
+      <div class="hint" id="hint" dir="auto"></div>
+    </div>
+
+    <div id="rsaBox" style="display:none">
+      <label>RSA keys (p, q primes)</label>
+      <div class="row" style="margin-top:0">
+        <input id="rp" dir="ltr" inputmode="numeric" placeholder="p  e.g. 61">
+        <input id="rq" dir="ltr" inputmode="numeric" placeholder="q  e.g. 53">
+      </div>
+      <div class="row">
+        <button class="sec" onclick="genKeys(false)" id="gk">Generate keys</button>
+        <button class="sec" onclick="genKeys(true)">Random primes</button>
+      </div>
+      <div id="rsaKeys" style="display:none">
+        <div class="hint" id="rsaInfo" dir="ltr"></div>
+        <label for="pub">Public key (e,n)  → Encrypt</label>
+        <textarea id="pub" dir="ltr" readonly rows="1" style="min-height:44px"></textarea>
+        <label for="prv">Private key (d,n)  → Decrypt</label>
+        <textarea id="prv" dir="ltr" readonly rows="1" style="min-height:44px"></textarea>
+        <div class="row">
+          <button class="sec" onclick="useKey('pub')">Use public</button>
+          <button class="sec" onclick="useKey('prv')">Use private</button>
+        </div>
+      </div>
+    </div>
 
     <div class="row">
-      <button onclick="go('encrypt')">Encrypt</button>
-      <button class="sec" onclick="go('decrypt')">Decrypt</button>
+      <button onclick="go('encrypt')" id="bEnc">Encrypt</button>
+      <button class="sec" onclick="go('decrypt')" id="bDec">Decrypt</button>
     </div>
     <div id="err"></div>
 
@@ -113,10 +141,21 @@ const hints = {
   caesar:["3","رقم الإزاحة، مثال: 3 أو -3"],
   playfair:["MONARCHY","كلمة (حروف إنجليزي)"],
   hill:["3 3 2 5","4 أرقام (2x2) أو 9 أرقام (3x3) أو كلمة 4/9 حروف مثل GYBNQKURP"],
-  des:["12345678","8 حروف بالظبط. الـ Decrypt بياخد النص المشفر Hex"]
+  des:["12345678","8 حروف بالظبط. الـ Decrypt بياخد النص المشفر Hex"],
+  aes:["0123456789abcdef","16 أو 24 أو 32 حرف (AES-128/192/256). الناتج Hex (أول 16 byte هما الـ IV العشوائي). الـ Decrypt بياخد Hex"],
+  rsa:["7,3233","اكتب p و q (أعداد أولية) واضغط Generate keys أو Random primes. الـ Encrypt بالـ Public key (e,n) والـ Decrypt بالـ Private key (d,n). الناتج أرقام بينها مسافات"],
+  sha256:["","الـ SHA-256 مفيش ليه مفتاح ولا Decrypt (one-way hash)"]
 };
 const $ = id => document.getElementById(id);
-function upd(){const h=hints[$("algo").value];$("key").placeholder=h[0];$("hint").textContent=h[1];}
+function upd(){
+  const a=$("algo").value,h=hints[a],hash=a==="sha256";
+  $("key").placeholder=h[0];$("hint").textContent=h[1];
+  $("keyBox").style.display=hash?"none":"block";
+  $("rsaBox").style.display=a==="rsa"?"block":"none";
+  $("bDec").style.display=hash?"none":"";
+  $("bEnc").textContent=hash?"Hash":"Encrypt";
+  $("err").textContent="";
+}
 $("algo").onchange=upd;upd();
 
 async function go(op){
@@ -129,6 +168,20 @@ async function go(op){
     $("out").textContent=d.result;
   }catch(e){$("err").textContent="[!] "+e.message;}
 }
+async function genKeys(random){
+  $("err").textContent="";
+  try{
+    const qs=random?"":"?p="+encodeURIComponent($("rp").value.trim())+"&q="+encodeURIComponent($("rq").value.trim());
+    const r=await fetch(API_URL+"/api/rsa/keygen"+qs);
+    const d=await r.json();
+    if(!r.ok) throw new Error(typeof d.detail==="string"?d.detail:"Enter p and q (whole numbers)");
+    $("rp").value=d.p;$("rq").value=d.q;
+    $("pub").value=d.public;$("prv").value=d.private;
+    $("rsaInfo").textContent="n = "+d.n+"   phi = "+d.phi+"   e = "+d.e+"   d = "+d.d;
+    $("rsaKeys").style.display="block";
+  }catch(e){$("err").textContent="[!] "+e.message;}
+}
+function useKey(id){$("key").value=$(id).value;}
 function copyOut(){
   const t=$("out").textContent;if(!t)return;
   navigator.clipboard.writeText(t);$("cp").textContent="Copied ✓";
