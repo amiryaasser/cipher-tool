@@ -1,3 +1,10 @@
+import sys
+from pathlib import Path
+
+# Make "algorithms" importable no matter where the app is started from
+# (uvicorn inside backend/, or Vercel loading backend/main.py from the repo root).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 from typing import Optional
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -5,14 +12,8 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from algorithms import ALGORITHMS, rsa
 
-import sys
-from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
 app = FastAPI(title="Classical & DES Cipher API")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
-
-
 
 class Req(BaseModel):
     algorithm: str
