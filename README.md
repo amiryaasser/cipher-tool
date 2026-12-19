@@ -12,7 +12,7 @@ A small full-stack web app that encrypts and decrypts text with six ciphers and 
 
 | # | Name |
 |---|------|
-| 1 | Maggie Hisham (ماجي هشام) |
+| 1 | Romany Fahmy (روماني فهمي) |
 | 2 | Mariam Atef (مريم عاطف) |
 | 3 | Maria Soliman (ماريا سليمان) |
 | 4 | Amir Rushdy (امير رشدي) |
